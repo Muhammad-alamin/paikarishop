@@ -23,14 +23,14 @@ class LocalizationMiddleware
                 App::setLocale(Session::get('locale'));
             }
             else{
-                Session::put('locale','arab');
+                Session::put('locale','bn');
                 App::setLocale(Session::get('locale'));
             }
             return $next($request);
         }
         else{
 
-            App::setLocale('en'); // Set the locale statically to Arabic
+            App::setLocale('bn'); // Set the locale statically to Arabic
             return $next($request);
 
         }

@@ -454,19 +454,21 @@
                         </div>
                     </div>
                 </li>
-                {{-- <li>
+                <li>
                     <div class="lngg">
                         <select onChange="top.location.href=this.options[this.selectedIndex].value;" class="selectpicker" data-width="fit">
-                            @if(app()->getLocale() == 'en')
-                                <option value="{{ route('set.language', ['lang' => 'en']) }}" selected data-content='<span class="flag-icon flag-icon-de"></span> English'>English</option>
-                                <option value="{{ route('set.language', ['lang' => 'arab']) }}" data-content='<span class="flag-icon flag-icon-gb"></span> Arabic'>Arabic</option>
-                            @else
-                                <option value="{{ route('set.language', ['lang' => 'en']) }}" data-content='<span class="flag-icon flag-icon-de"></span> English'>English</option>
-                                <option value="{{ route('set.language', ['lang' => 'arab']) }}" selected data-content='<span class="flag-icon flag-icon-gb"></span> Arabic'>Arabic</option>
-                            @endif
+                        @if(app()->getLocale() == 'bn')
+                            <option value="{{ route('set.language', ['lang' => 'bn']) }}" selected data-content='<span class="flag-icon flag-icon-gb"></span> Bangla'>Bangla</option>
+                            <option value="{{ route('set.language', ['lang' => 'en']) }}" data-content='<span class="flag-icon flag-icon-de"></span> English'>English</option>
+                            <option value="{{ route('set.language', ['lang' => 'arab']) }}" data-content='<span class="flag-icon flag-icon-gb"></span> Arabic'>Arabic</option>
+                        @else
+                            <option value="{{ route('set.language', ['lang' => 'bn']) }}" data-content='<span class="flag-icon flag-icon-gb"></span> Bangla'>Bangla</option>
+                            <option value="{{ route('set.language', ['lang' => 'en']) }}" data-content='<span class="flag-icon flag-icon-de"></span> English'>English</option>
+                            <option value="{{ route('set.language', ['lang' => 'arab']) }}" data-content='<span class="flag-icon flag-icon-gb"></span> Arabic'>Arabic</option>
+                        @endif
                         </select>
                     </div>
-                </li> --}}
+                </li>
             </ul>
         </div>
         <!-- Mobile Search Bar -->
@@ -787,17 +789,19 @@
                         <li class="mobile-wishlist"><a href="{{ route('wishlist') }}"><i class="fa fa-heart" aria-hidden="true"></i>@lang('public.wishlist')</a></li>
                         <a href="{{ route('trackOrder') }}"><li class="mobile-track"><i class="fa fa-truck" aria-hidden="true"></i>@lang('public.track_order')</li></a>
 
-                        {{-- <div class="lnguage">
+                        <div class="lnguage">
                             <select onChange="top.location.href=this.options[this.selectedIndex].value;" class="selectpicker" data-width="fit">
-                                @if(app()->getLocale() == 'en')
-                                    <option value="{{ route('set.language', ['lang' => 'en']) }}" selected data-content='<span class="flag-icon flag-icon-de"></span> English'>@lang('public.english')</option>
-                                    <option value="{{ route('set.language', ['lang' => 'arab']) }}" data-content='<span class="flag-icon flag-icon-gb"></span> Arabic'>@lang('public.arabic')</option>
+                                @if(app()->getLocale() == 'bn')
+                                    <option value="{{ route('set.language', ['lang' => 'bn']) }}" selected data-content='<span class="flag-icon flag-icon-gb"></span> Bangla'>Bangla</option>
+                                    <option value="{{ route('set.language', ['lang' => 'en']) }}"  data-content='<span class="flag-icon flag-icon-de"></span> English'>English</option>
+                                    <option value="{{ route('set.language', ['lang' => 'arab']) }}" data-content='<span class="flag-icon flag-icon-gb"></span> Arabic'>Arabic</option>
                                 @else
-                                    <option value="{{ route('set.language', ['lang' => 'en']) }}" data-content='<span class="flag-icon flag-icon-de"></span> English'>@lang('public.english')</option>
-                                    <option value="{{ route('set.language', ['lang' => 'arab']) }}" selected data-content='<span class="flag-icon flag-icon-gb"></span> Arabic'>@lang('public.arabic')</option>
+                                    <option value="{{ route('set.language', ['lang' => 'bn']) }}" data-content='<span class="flag-icon flag-icon-gb"></span> Bangla'>Bangla</option>
+                                    <option value="{{ route('set.language', ['lang' => 'en']) }}" data-content='<span class="flag-icon flag-icon-de"></span> English'>English</option>
+                                    <option value="{{ route('set.language', ['lang' => 'arab']) }}" data-content='<span class="flag-icon flag-icon-gb"></span> Arabic'>Arabic</option>
                                 @endif
                             </select>
-                        </div> --}}
+                        </div>
                         @if (Route::has('login'))
                             @auth()
                                 @if (auth()->user()->role_as == 'admin')

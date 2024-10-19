@@ -10,7 +10,109 @@
 <script src="{{asset('assets/js/dark-mode-switch.js')}}"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.js"></script>
 <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
+
+<script>
+
+$(document).ready(function() {
+  // Populate stores dropdown on page load or modal open
+  $.ajax({
+    url: '/get-stores', // Adjust your URL as needed
+    type: "GET",
+    dataType: "json",
+    success: function(data) {
+      $('#store').empty().append('<option value="">--Select Store--</option>');
+      $.each(data, function(key, value) {
+        $('#store').append('<option value="'+ value.city_id +'">'+ value.store_name +'</option>');
+      });
+    }
+  });
+
+  // Fetch cities based on store selection
+  $('#store').on('change', function() {
+    var cityId = $(this).val();
+    
+    if(cityId) {
+      $.ajax({
+        url: '/get-cities/' + cityId,
+        type: "GET",
+        dataType: "json",
+        success: function(data) {
+          $('#city').empty().append('<option value="">--Select City--</option>');
+          $.each(data, function(key, value) {
+            $('#city').append('<option value="'+ key +'">'+ value +'</option>');
+          });
+          $('#city').prop('disabled', false);
+        }
+      });
+    } else {
+      $('#city').empty().prop('disabled', true);
+      $('#zone').empty().prop('disabled', true);
+      $('#area').empty().prop('disabled', true);
+    }
+  });
+
+  // Fetch zones based on city selection
+  $('#city').on('change', function() {
+    var cityId = $(this).val();
+    if(cityId) {
+      $.ajax({
+        url: '/get-zones/' + cityId,
+        type: "GET",
+        dataType: "json",
+        success: function(data) {
+          $('#zone').empty().append('<option value="">--Select Zone--</option>');
+          $.each(data, function(key, value) {
+            $('#zone').append('<option value="'+ key +'">'+ value +'</option>');
+          });
+          $('#zone').prop('disabled', false);
+        }
+      });
+    } else {
+      $('#zone').empty().prop('disabled', true);
+      $('#area').empty().prop('disabled', true);
+    }
+  });
+
+  // Fetch areas based on zone selection
+  $('#zone').on('change', function() {
+    var zoneId = $(this).val();
+    if(zoneId) {
+      $.ajax({
+        url: '/get-areas/' + zoneId,
+        type: "GET",
+        dataType: "json",
+        success: function(data) {
+          $('#area').empty().append('<option value="">--Select Area--</option>');
+          $.each(data, function(key, value) {
+            $('#area').append('<option value="'+ key +'">'+ value +'</option>');
+          });
+          $('#area').prop('disabled', false);
+        }
+      });
+    } else {
+      $('#area').empty().prop('disabled', true);
+    }
+  });
+});
+
+
+
+</script>
+
+<script>
+    document.getElementById('steadfast-courier-link').addEventListener('click', function(event) {
+        event.preventDefault();
+        document.getElementById('courier-form').submit();
+    });
+
+    // Select/Deselect all checkboxes
+    document.getElementById('select-all').addEventListener('click', function() {
+        let checkboxes = document.querySelectorAll('.order-checkbox');
+        checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+    });
+</script>
 
     <script>
         $(document).ready(function() {

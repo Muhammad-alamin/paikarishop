@@ -10,16 +10,159 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use League\Csv\Writer;
 use Symfony\Component\HttpFoundation\Response;
+use SteadFast\SteadFastCourierLaravelPackage\Facades\SteadfastCourier;
+use Enan\PathaoCourier\Facade\PathaoCourier;
+
 
 class OrderController extends Controller
 {
     public function index()
     {
-        $data ['orders'] =  Order::with(['category', 'subCategory', 'vendor','customer','products'])
+        $data['orders'] =  Order::with(['category', 'subCategory', 'vendor','customer','products'])
         ->where('status', 'Paid')->get();
         // dd($data);
         return view('admin.order.index',$data);
     }
+
+    public function sendBulkOrders(Request $request)
+    {
+        // $storeInfo = \Enan\PathaoCourier\Facades\PathaoCourier::GET_STORES();
+        // $cities = \Enan\PathaoCourier\Facades\PathaoCourier::GET_CITIES();
+
+        // $areas  = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ZONES(1);
+
+        // $zones  = \Enan\PathaoCourier\Facades\PathaoCourier::GET_AREAS(1);
+        // dd($storeInfo, $cities,$areas,$zones);
+
+        $orderIds = $request->order_ids;
+
+        if (empty($orderIds)) {
+            return redirect()->back()->with('error', 'No orders selected.');
+        }
+
+        // Fetch orders from the database
+        $orders = Order::whereIn('id', $orderIds)->get();
+
+        if ($orders->isEmpty()) {
+            return redirect()->back()->with('error', 'No matching orders found.');
+        }
+
+        // Prepare data for courier API
+        $ordersData = [];
+        foreach ($orders as $order) {
+            $ordersData[] = [
+                'invoice' => $order->id, // Assuming this is your invoice ID
+                'recipient_name' => $order->customer->name, // Assuming your Order model has customer relationship
+                'recipient_phone' => $order->customer->mobile, // Assuming customer has a phone field
+                'recipient_address' => $order->customer->address, // Assuming customer has an address field
+                'cod_amount' => $order->total_product_price, // Assuming total price is the COD amount
+                'note' => 'Handle with care', // You can adjust the note based on your logic
+            ];
+        }
+        // Send the data to the Steadfast Courier API
+        try {
+            $response = SteadfastCourier::bulkCreateOrders($ordersData);
+            // Handle success response
+            return redirect()->back()->with('success', 'Orders sent to courier successfully.');
+        } catch (\Exception $e) {
+            // Handle failure response
+            return redirect()->back()->with('error', 'Failed to send orders to courier: ' . $e->getMessage());
+        }
+    }
+
+    // Store list function
+    public function getStores()
+    {
+        // Fetch the stores from your source
+        $stores = [
+            0 => [
+                "store_id" => 226079,
+                "store_name" => "Cloudmiondsoftware",
+                "city_id" => 1,
+                "zone_id" => 298
+            ]
+        ];
+        return response()->json($stores);
+    }
+
+    // City list function based on store ID
+    public function getCities($cityId)
+    {
+        // Get all cities from the API
+        $response = \Enan\PathaoCourier\Facades\PathaoCourier::GET_CITIES();
+
+        // Check if the response contains the 'data' key and then 'data' inside it
+        if (isset($response['data']['data']) && is_array($response['data']['data'])) {
+            $cities = $response['data']['data'];
+
+            // Filter the cities based on city_id
+            $filteredCities = array_filter($cities, function ($city) use ($cityId) {
+                return isset($city['city_id']) && $city['city_id'] == $cityId;
+            });
+
+            // Use array_column to extract 'city_name' and 'city_id'
+            $result = array_column($filteredCities, 'city_name', 'city_id');
+
+            return response()->json($result);
+        } else {
+            return response()->json(['error' => 'Cities not found'], 404);
+        }
+    }
+
+
+
+
+    // Zone list based on city ID
+    public function getZones($cityId)
+{
+    // Fetch zones data by passing cityId to the GET_ZONES method
+    $response = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ZONES($cityId);
+
+    // Check if the response contains the zones data
+    if (isset($response['data']['data']) && is_array($response['data']['data'])) {
+        $zones = $response['data']['data'];
+
+        // No need to filter, since the API already filters based on cityId
+        // Use array_column to extract 'zone_name' and 'zone_id'
+        $result = array_column($zones, 'zone_name', 'zone_id');
+
+        return response()->json($result);
+    } else {
+        return response()->json(['error' => 'Zones not found'], 404);
+    }
+}
+
+
+public function getAreas($zoneId)
+{
+    // Fetch areas data by passing zoneId to the GET_AREAS method
+    $response = \Enan\PathaoCourier\Facades\PathaoCourier::GET_AREAS($zoneId);
+
+    // Check if the response contains the areas data
+    if (isset($response['data']['data']) && is_array($response['data']['data'])) {
+        $areas = $response['data']['data'];
+
+        // No need to filter, since the API already filters based on zoneId
+        // Use array_column to extract 'area_name' and 'area_id'
+        $result = array_column($areas, 'area_name', 'area_id');
+
+        return response()->json($result);
+    } else {
+        return response()->json(['error' => 'Areas not found'], 404);
+    }
+}
+
+
+
+
+
+    // public function cities() {
+    //     $cities = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ACCESS_TOKEN_EXPIRY_DAYS_LEFT();
+    //     $zone = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ZONES(int $city_id);
+    //     $cities = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ACCESS_TOKEN_EXPIRY_DAYS_LEFT();
+    //     dd($cities);
+
+    // }
 
     public function showDetails($id)
     {

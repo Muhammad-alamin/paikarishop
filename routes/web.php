@@ -51,11 +51,11 @@ use App\Http\Controllers\Seller\WithdrawController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Front\CartController;
 
-Route::middleware(['redirect.to.login','checkstatus'])->group(function () {
-    Route::get('/', [HomeController::class, 'index'])->name('home');
-    // other routes
-});
-// Route::get('/', [HomeController::class,'index'])->name('home');
+// Route::middleware(['redirect.to.login','checkstatus'])->group(function () {
+//     Route::get('/', [HomeController::class, 'index'])->name('home');
+//     // other routes
+// });
+Route::get('/', [HomeController::class,'index'])->name('home');
 
 
 // Route::get('/', function () {
@@ -294,6 +294,14 @@ Route::middleware(['auth', 'admin', 'checkstatus'])->group(function (){
     //orderlist
     Route::get('admin/order-list',[AdminOrderController::class,'index'])->name('order.index');
     Route::get('admin/order/details/{id}',[AdminOrderController::class,'showDetails'])->name('admin.order.showDetails');
+    Route::post('/send-bulk-orders', [AdminOrderController::class,'sendBulkOrders'])->name('send.bulk.orders');
+
+    Route::get('/get-stores', [AdminOrderController::class,'getStores']);
+    Route::get('/get-cities/{cityId}', [AdminOrderController::class,'getCities']);
+    Route::get('/get-zones/{cityId}', [AdminOrderController::class,'getZones']);
+    Route::get('/get-areas/{zoneId}', [AdminOrderController::class,'getAreas']);
+
+
 
     // Server-side route or controller method for exporting orders
     Route::get('/admin/export-orders', [AdminOrderController::class,'exportOrders']);
