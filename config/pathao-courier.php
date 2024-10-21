@@ -10,7 +10,7 @@ return [
     |
     | The migration file is using this table name. If you provide the name
     | in .env it will use that name otherwise it will use the default name
-    | 'pathao-courier'. If you wish to change the name of migration. Remember 
+    | 'pathao-courier'. If you wish to change the name of migration. Remember
     | to update it before migration.
     |
     */
@@ -39,7 +39,7 @@ return [
     | You Have to enable it from there.
     |
     */
-    'pathao_client_id' => env('PATHAO_CLIENT_ID', ''),
+    'pathao_client_id' => env('PATHAO_CLIENT_ID', '8mepQGNaMy'),
 
 
     /*
@@ -53,7 +53,7 @@ return [
     | You Have to enable it from there.
     |
     */
-    'pathao_client_secret' => env('PATHAO_CLIENT_SECRET', ''),
+    'pathao_client_secret' => env('PATHAO_CLIENT_SECRET', 'SfEUj1nL2dba2DJVYENvJIh5dJzvRrmflGn7P0h8'),
 
 
     /*
@@ -65,7 +65,7 @@ return [
     | Please keep it in the .env as PATHAO_SECRET_TOKEN.
     |
     */
-    'pathao_secret_token' => env('PATHAO_SECRET_TOKEN', ''),
+    'pathao_secret_token' => env('PATHAO_SECRET_TOKEN', 'bir0EtAcR590xQImvlXo'),
 
 
     /*

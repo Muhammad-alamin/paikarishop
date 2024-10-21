@@ -297,9 +297,15 @@ Route::middleware(['auth', 'admin', 'checkstatus'])->group(function (){
     Route::post('/send-bulk-orders', [AdminOrderController::class,'sendBulkOrders'])->name('send.bulk.orders');
 
     Route::get('/get-stores', [AdminOrderController::class,'getStores']);
-    Route::get('/get-cities/{cityId}', [AdminOrderController::class,'getCities']);
+    Route::get('/get-cities', [AdminOrderController::class,'getCities']);
     Route::get('/get-zones/{cityId}', [AdminOrderController::class,'getZones']);
     Route::get('/get-areas/{zoneId}', [AdminOrderController::class,'getAreas']);
+    Route::post('/create-order', [AdminOrderController::class,'createOrder'])->name('create.order');
+
+    //change status select with multiple
+    Route::post('/orders/bulk-update', [AdminOrderController::class,'bulkUpdateOrderStatus'])->name('orders.bulk-update');
+
+
 
 
 

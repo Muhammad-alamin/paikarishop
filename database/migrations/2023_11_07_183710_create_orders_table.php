@@ -30,7 +30,7 @@ return new class extends Migration
             $table->string('total_product_quantity')->nullable();
             $table->string('each_product_price')->nullable();
             $table->string('total_product_price')->nullable();
-            $table->enum('status',['Pending','Processing','Paid','Delivered','Shipped','Canceled'])->default('Pending');
+            $table->enum('status',['Pending','Processing','Paid','Delivered','Shipped','Canceled','in_courier'])->default('Pending');
             $table->string('order_date')->nullable();
             $table->string('order_month')->nullable();
             $table->string('order_year')->nullable();

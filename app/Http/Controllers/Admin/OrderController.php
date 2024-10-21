@@ -12,27 +12,21 @@ use League\Csv\Writer;
 use Symfony\Component\HttpFoundation\Response;
 use SteadFast\SteadFastCourierLaravelPackage\Facades\SteadfastCourier;
 use Enan\PathaoCourier\Facade\PathaoCourier;
+use Illuminate\Support\Facades\Validator; // Correct import
+
 
 
 class OrderController extends Controller
 {
     public function index()
     {
-        $data['orders'] =  Order::with(['category', 'subCategory', 'vendor','customer','products'])
-        ->where('status', 'Paid')->get();
+        $data['orders'] =  Order::with(['category', 'subCategory', 'vendor','customer','products'])->get();
         // dd($data);
         return view('admin.order.index',$data);
     }
 
     public function sendBulkOrders(Request $request)
     {
-        // $storeInfo = \Enan\PathaoCourier\Facades\PathaoCourier::GET_STORES();
-        // $cities = \Enan\PathaoCourier\Facades\PathaoCourier::GET_CITIES();
-
-        // $areas  = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ZONES(1);
-
-        // $zones  = \Enan\PathaoCourier\Facades\PathaoCourier::GET_AREAS(1);
-        // dd($storeInfo, $cities,$areas,$zones);
 
         $orderIds = $request->order_ids;
 
@@ -73,20 +67,24 @@ class OrderController extends Controller
     // Store list function
     public function getStores()
     {
-        // Fetch the stores from your source
-        $stores = [
-            0 => [
-                "store_id" => 226079,
-                "store_name" => "Cloudmiondsoftware",
-                "city_id" => 1,
-                "zone_id" => 298
-            ]
-        ];
-        return response()->json($stores);
+        // Fetch the stores using the PathaoCourier API
+        $response = \Enan\PathaoCourier\Facades\PathaoCourier::GET_STORES();
+
+        // Check if the response contains the 'data' key and then 'data' inside it
+        if (isset($response['data']['data']) && is_array($response['data']['data'])) {
+            $stores = $response['data']['data'];
+
+            // Use array_column to extract 'store_name' and 'store_id'
+            $result = array_column($stores, 'store_name', 'store_id');
+
+            return response()->json($result);
+        } else {
+            return response()->json(['error' => 'Stores not found'], 404);
+        }
     }
 
-    // City list function based on store ID
-    public function getCities($cityId)
+
+    public function getCities()
     {
         // Get all cities from the API
         $response = \Enan\PathaoCourier\Facades\PathaoCourier::GET_CITIES();
@@ -95,13 +93,8 @@ class OrderController extends Controller
         if (isset($response['data']['data']) && is_array($response['data']['data'])) {
             $cities = $response['data']['data'];
 
-            // Filter the cities based on city_id
-            $filteredCities = array_filter($cities, function ($city) use ($cityId) {
-                return isset($city['city_id']) && $city['city_id'] == $cityId;
-            });
-
             // Use array_column to extract 'city_name' and 'city_id'
-            $result = array_column($filteredCities, 'city_name', 'city_id');
+            $result = array_column($cities, 'city_name', 'city_id');
 
             return response()->json($result);
         } else {
@@ -112,57 +105,140 @@ class OrderController extends Controller
 
 
 
+
     // Zone list based on city ID
     public function getZones($cityId)
-{
-    // Fetch zones data by passing cityId to the GET_ZONES method
-    $response = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ZONES($cityId);
+    {
+        // Fetch zones data by passing cityId to the GET_ZONES method
+        $response = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ZONES($cityId);
 
-    // Check if the response contains the zones data
-    if (isset($response['data']['data']) && is_array($response['data']['data'])) {
-        $zones = $response['data']['data'];
+        // Check if the response contains the zones data
+        if (isset($response['data']['data']) && is_array($response['data']['data'])) {
+            $zones = $response['data']['data'];
 
-        // No need to filter, since the API already filters based on cityId
-        // Use array_column to extract 'zone_name' and 'zone_id'
-        $result = array_column($zones, 'zone_name', 'zone_id');
+            // No need to filter, since the API already filters based on cityId
+            // Use array_column to extract 'zone_name' and 'zone_id'
+            $result = array_column($zones, 'zone_name', 'zone_id');
 
-        return response()->json($result);
-    } else {
-        return response()->json(['error' => 'Zones not found'], 404);
+            return response()->json($result);
+        } else {
+            return response()->json(['error' => 'Zones not found'], 404);
+        }
     }
-}
 
 
-public function getAreas($zoneId)
-{
-    // Fetch areas data by passing zoneId to the GET_AREAS method
-    $response = \Enan\PathaoCourier\Facades\PathaoCourier::GET_AREAS($zoneId);
+    public function getAreas($zoneId)
+    {
+        // Fetch areas data by passing zoneId to the GET_AREAS method
+        $response = \Enan\PathaoCourier\Facades\PathaoCourier::GET_AREAS($zoneId);
 
-    // Check if the response contains the areas data
-    if (isset($response['data']['data']) && is_array($response['data']['data'])) {
-        $areas = $response['data']['data'];
+        // Check if the response contains the areas data
+        if (isset($response['data']['data']) && is_array($response['data']['data'])) {
+            $areas = $response['data']['data'];
 
-        // No need to filter, since the API already filters based on zoneId
-        // Use array_column to extract 'area_name' and 'area_id'
-        $result = array_column($areas, 'area_name', 'area_id');
+            // No need to filter, since the API already filters based on zoneId
+            // Use array_column to extract 'area_name' and 'area_id'
+            $result = array_column($areas, 'area_name', 'area_id');
 
-        return response()->json($result);
-    } else {
-        return response()->json(['error' => 'Areas not found'], 404);
+            return response()->json($result);
+        } else {
+            return response()->json(['error' => 'Areas not found'], 404);
+        }
     }
-}
 
+    public function createOrder(Request $request)
+    {
+        // Validate incoming request
+        $validator = Validator::make($request->all(), [
+            'store_id' => 'required|numeric',
+            'recipient_city' => 'required|numeric',
+            'recipient_zone' => 'required|numeric',
+            'recipient_area' => 'required|numeric',
+        ]);
 
+        // Return validation errors if any
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422); // HTTP Status 422 Unprocessable Entity
+        }
 
+        $orderIds = $request->order_ids;
 
+        // Fetch orders from the database
+        $orders = Order::whereIn('id', $orderIds)->get();
 
-    // public function cities() {
-    //     $cities = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ACCESS_TOKEN_EXPIRY_DAYS_LEFT();
-    //     $zone = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ZONES(int $city_id);
-    //     $cities = \Enan\PathaoCourier\Facades\PathaoCourier::GET_ACCESS_TOKEN_EXPIRY_DAYS_LEFT();
-    //     dd($cities);
+        if ($orders->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No matching orders found.',
+            ], 404); // HTTP Status 404 Not Found
+        }
 
-    // }
+        $responses = [];
+
+        // Process each order
+        try {
+            foreach ($orders as $order) {
+                // Create an instance of PathaoOrderRequest
+                $orderRequest = new \Enan\PathaoCourier\Requests\PathaoOrderRequest([
+                    'store_id' => $request->store_id,
+                    'merchant_order_id' => $order->id,
+                    'sender_name' => "CloudmindSoftware",
+                    'sender_phone' => '01764442804',
+                    'recipient_name' => $order->customer->name,
+                    'recipient_phone' => $order->customer->mobile,
+                    'recipient_address' => $order->customer->address,
+                    'recipient_city' => $request->recipient_city,
+                    'recipient_zone' => $request->recipient_zone,
+                    'recipient_area' => $request->recipient_area,
+                    'delivery_type' => 48, // Normal Delivery
+                    'item_type' => 2, // Parcel
+                    'special_instruction' => "Handle with care",
+                    'item_quantity' => 1,
+                    'item_weight' => 50, // Adjust weight as needed
+                    'amount_to_collect' => $order->total_product_price,
+                    'item_description' => "", // Use null for no description
+                ]);
+
+                // Call the PathaoCourier service to create the order
+                $orderResponse = \Enan\PathaoCourier\Facades\PathaoCourier::CREATE_ORDER($orderRequest);
+
+                // Collect responses for each order
+                $responses[] = [
+                    'success' => true,
+                    'message' => 'Order created successfully!',
+                    'data' => $orderResponse
+                ];
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'All orders processed successfully!',
+                'responses' => $responses,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create orders. ' . $e->getMessage(),
+            ], 500); // HTTP Status 500 Internal Server Error
+        }
+    }
+
+    public function bulkUpdateOrderStatus(Request $request)
+    {
+        $validatedData = $request->validate([
+            'order_ids' => 'required|array',
+            'status' => 'required|in:Pending,Processing,Paid,Delivered,Shipped,Canceled,in_courier',
+        ]);
+
+        // Update the status for all selected orders
+        Order::whereIn('id', $request->order_ids)->update(['status' => $request->status]);
+
+        return response()->json(['message' => 'Order statuses updated successfully.']);
+    }
+
 
     public function showDetails($id)
     {

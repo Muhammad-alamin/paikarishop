@@ -13,45 +13,63 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
 
+
 <script>
 
 $(document).ready(function() {
   // Populate stores dropdown on page load or modal open
-  $.ajax({
-    url: '/get-stores', // Adjust your URL as needed
-    type: "GET",
-    dataType: "json",
-    success: function(data) {
-      $('#store').empty().append('<option value="">--Select Store--</option>');
-      $.each(data, function(key, value) {
-        $('#store').append('<option value="'+ value.city_id +'">'+ value.store_name +'</option>');
-      });
-    }
-  });
-
-  // Fetch cities based on store selection
-  $('#store').on('change', function() {
-    var cityId = $(this).val();
-    
-    if(cityId) {
-      $.ajax({
-        url: '/get-cities/' + cityId,
+    $.ajax({
+        url: '/get-stores', // Adjust your URL as needed
         type: "GET",
         dataType: "json",
         success: function(data) {
-          $('#city').empty().append('<option value="">--Select City--</option>');
-          $.each(data, function(key, value) {
-            $('#city').append('<option value="'+ key +'">'+ value +'</option>');
-          });
-          $('#city').prop('disabled', false);
+            // Clear the dropdown and add the default option
+            $('#store').empty().append('<option value="">--Select Store--</option>');
+
+            // Loop through the data and populate the store options
+            $.each(data, function(store_id, store_name) {
+                $('#store').append('<option value="'+ store_id +'">'+ store_name +'</option>');
+            });
+        },
+        error: function() {
+            console.log('Error fetching stores.');
         }
-      });
-    } else {
-      $('#city').empty().prop('disabled', true);
-      $('#zone').empty().prop('disabled', true);
-      $('#area').empty().prop('disabled', true);
-    }
-  });
+    });
+
+
+  // Fetch all cities based on store selection
+    $('#store').on('change', function() {
+        var storeId = $(this).val(); // Assuming this triggers the change
+
+        if(storeId) {
+            $.ajax({
+                url: '/get-cities', // No need to pass cityId
+                type: "GET",
+                dataType: "json",
+                success: function(data) {
+                    // Clear city dropdown and append default option
+                    $('#city').empty().append('<option value="">--Select City--</option>');
+
+                    // Populate city dropdown with all cities
+                    $.each(data, function(key, value) {
+                        $('#city').append('<option value="'+ key +'">'+ value +'</option>');
+                    });
+
+                    // Enable city dropdown
+                    $('#city').prop('disabled', false);
+                },
+                error: function() {
+                    alert('Error fetching cities.'); // Handle error response
+                }
+            });
+        } else {
+            // Reset city, zone, and area dropdowns when no store is selected
+            $('#city').empty().prop('disabled', true);
+            $('#zone').empty().prop('disabled', true);
+            $('#area').empty().prop('disabled', true);
+        }
+    });
+
 
   // Fetch zones based on city selection
   $('#city').on('change', function() {
@@ -95,11 +113,84 @@ $(document).ready(function() {
       $('#area').empty().prop('disabled', true);
     }
   });
+
+  // Select all checkboxes logic
+  $('#select-all').click(function () {
+    $('.order-checkbox').prop('checked', this.checked);
+  });
+
+  // Disable link if no checkbox is selected
+  $('a[data-target="#pathaoCourierModal"]').click(function(e) {
+    // Check if any checkboxes are selected
+    if (!$('.order-checkbox:checked').length) {
+      e.preventDefault(); // Prevent the modal from opening
+      alert('Please select at least one item.'); // Show an alert message
+      return false; // Ensure that the event stops here
+    }
+  });
+
 });
-
-
-
 </script>
+
+<script>
+    // Set up AJAX with CSRF token
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    });
+
+    // Select/Deselect all checkboxes
+    $('#select-all').on('click', function() {
+        $('.order-checkbox').prop('checked', this.checked);
+    });
+
+    $(document).on('click', '#submitForm', function() {
+        const orderIds = [];
+
+        // Gather selected order IDs from the courier form
+        $('#courier-form .order-checkbox:checked').each(function() {
+            const orderId = $(this).val(); // Get the value from the checkbox
+            orderIds.push(orderId);
+        });
+
+        // Check if any orders are selected
+        if (orderIds.length === 0) {
+            alert('Please select at least one order.');
+            return;
+        }
+
+        const data = {
+            store_id: $('#store').val(), // This is correct
+            order_ids: orderIds, // Use the gathered orderIds
+            recipient_city: $('#city').val(), // Update this to match the form
+            recipient_zone: $('#zone').val(), // Update this to match the form
+            recipient_area: $('#area').val(), // Update this to match the form
+        };
+
+        $.ajax({
+            url: '/create-order',
+            method: 'POST',
+            data: data,
+            success: function(response) {
+                if (response.success) {
+                    alert(response.message); // This will show the success message
+                } else {
+                    alert(response.message); // This will show the error message
+                }
+                $('#pathaoCourierModal').modal('hide');
+                $('#recipientCity, #recipientZone, #recipientArea').val('');
+            },
+            error: function(xhr) {
+                const errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'An error occurred';
+                alert(errorMessage); // Show the error message from the server
+            }
+        });
+
+    });
+</script>
+
+
 
 <script>
     document.getElementById('steadfast-courier-link').addEventListener('click', function(event) {
@@ -111,6 +202,59 @@ $(document).ready(function() {
     document.getElementById('select-all').addEventListener('click', function() {
         let checkboxes = document.querySelectorAll('.order-checkbox');
         checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+    });
+</script>
+
+<script>
+    $(document).ready(function() {
+        // Set up AJAX with CSRF token
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+
+        // Select/Deselect all checkboxes
+        $('#select-all').on('click', function() {
+            $('.order-checkbox').prop('checked', this.checked);
+        });
+
+        // Change status using AJAX
+        $(document).on('click', '.change-status', function(e) {
+            e.preventDefault();
+
+            const status = $(this).data('status'); // Get the selected status
+            const orderIds = [];
+
+            // Gather selected order IDs
+            $('#courier-form .order-checkbox:checked').each(function() {
+                orderIds.push($(this).val());
+            });
+
+            // Check if any orders are selected
+            if (orderIds.length === 0) {
+                alert('Please select at least one order.');
+                return;
+            }
+
+            // Send AJAX request to update status
+            $.ajax({
+                url: '{{ route("orders.bulk-update") }}', // Update this to your route
+                method: 'POST',
+                data: {
+                    order_ids: orderIds,
+                    status: status
+                },
+                success: function(response) {
+                    alert(response.message); // Display success message
+                    location.reload(); // Reload page to see updated statuses
+                },
+                error: function(xhr) {
+                    const errorMessage = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'An error occurred';
+                    alert(errorMessage); // Show error message from server
+                }
+            });
+        });
     });
 </script>
 

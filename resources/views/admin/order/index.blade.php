@@ -20,6 +20,41 @@
                                             <ul class="nk-block-tools g-3">
                                                 <li>
                                                     <div class="dropdown">
+                                                        <a href="#" class="dropdown-toggle btn btn-success btn-success btn-outline-dark" data-bs-toggle="dropdown">
+                                                            <em class="d-none d-sm-inline icon ni ni-van"></em>
+                                                            <span><span class="d-none d-md-inline">Change Status</span></span>
+                                                        </a>
+                                                        <div class="dropdown-menu dropdown-menu-end">
+                                                            <ul class="link-list-opt no-bdr">
+                                                                <li><a href="#" class="change-status" data-status="Pending"><span>Pending</span></a></li>
+                                                                <li><a href="#" class="change-status" data-status="Processing"><span>Processing</span></a></li>
+                                                                <li><a href="#" class="change-status" data-status="Paid"><span>Paid</span></a></li>
+                                                                <li><a href="#" class="change-status" data-status="Delivered"><span>Delivered</span></a></li>
+                                                                <li><a href="#" class="change-status" data-status="Shipped"><span>Shipped</span></a></li>
+                                                                <li><a href="#" class="change-status" data-status="Canceled"><span>Canceled</span></a></li>
+                                                                <li><a href="#" class="change-status" data-status="in_courier"><span>In Courier</span></a></li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="dropdown">
+                                                        <a href="#" class="dropdown-toggle btn btn-info btn-info btn-outline-dark" data-bs-toggle="dropdown">
+                                                            <em class="d-none d-sm-inline icon ni ni-van"></em>
+                                                            <span><span class="d-none d-md-inline">Assign Rider</span></span>
+                                                        </a>
+                                                        <div class="dropdown-menu dropdown-menu-end">
+                                                            <ul class="link-list-opt no-bdr">
+                                                                <li><a href="#" id="steadfast-courier-link"><span>Steadfast Courier</span></a></li>
+                                                                <!-- Trigger the modal -->
+                                                                <li><a href="#" data-toggle="modal" data-target="#pathaoCourierModal"><span>Pathao Courier</span></a></li>
+                                                                <li><a href="#"><span>Redx Courier</span></a></li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="dropdown">
                                                         <a href="#" class="dropdown-toggle btn btn-white btn-dim btn-outline-light" data-bs-toggle="dropdown">
                                                             <em class="d-none d-sm-inline icon ni ni-van"></em>
                                                             <span><span class="d-none d-md-inline">Select Courier</span></span>
@@ -28,7 +63,8 @@
                                                             <ul class="link-list-opt no-bdr">
                                                                 <li><a href="#" id="steadfast-courier-link"><span>Steadfast Courier</span></a></li>
                                                                 <!-- Trigger the modal -->
-                                                                <li><a href="#" data-toggle="modal" data-target="#pathaoCourierModal"><span>Pathao Courier</span></a></li>                                                                <li><a href="#"><span>Redx Courier</span></a></li>
+                                                                <li><a href="#" data-toggle="modal" data-target="#pathaoCourierModal"><span>Pathao Courier</span></a></li>
+                                                                <li><a href="#"><span>Redx Courier</span></a></li>
                                                             </ul>
                                                         </div>
                                                     </div>
@@ -74,10 +110,11 @@
                                                     <input type="checkbox" id="select-all">
                                                 </th>
                                                 <th class="nk-tb-col"><span class="sub-text">Product name</span></th>
-                                                <th class="nk-tb-col tb-col-mb"><span class="sub-text">Category name</span></th>
-                                                <th class="nk-tb-col tb-col-md"><span class="sub-text">Sub Category name</span></th>
+                                                {{-- <th class="nk-tb-col tb-col-mb"><span class="sub-text">Category name</span></th>
+                                                <th class="nk-tb-col tb-col-md"><span class="sub-text">Sub Category name</span></th> --}}
                                                 <th class="nk-tb-col tb-col-lg"><span class="sub-text">Total Price</span></th>
                                                 <th class="nk-tb-col tb-col-lg"><span class="sub-text">Customer Name</span></th>
+                                                <th class="nk-tb-col tb-col-lg"><span class="sub-text">Status</span></th>
                                                 <th class="nk-tb-col tb-col-lg"><span class="sub-text">Image</span></th>
                                                 <th class="nk-tb-col nk-tb-col-tools text-right">
                                                 </th>
@@ -98,17 +135,34 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td class="nk-tb-col tb-col-mb" data-order="35040.34">
+                                                    {{-- <td class="nk-tb-col tb-col-mb" data-order="35040.34">
                                                         <span>N/A</span>
                                                     </td>
                                                     <td class="nk-tb-col tb-col-md">
                                                         <span>N/A</span>
-                                                    </td>
+                                                    </td> --}}
                                                     <td class="nk-tb-col tb-col-lg" data-order="Email Verified - Kyc Unverified">
                                                         <span>$ {{ number_format( $order->total_product_price,2) }}</span>
                                                     </td>
                                                     <td class="nk-tb-col tb-col-lg">
                                                         <span>{{$order->customer->name}}</span>
+                                                    </td>
+                                                    <td class="nk-tb-col tb-col-lg">
+                                                        @if ($order->status == 'in_courier')
+                                                        <span class="badge badge text-white bg-gray">In Courier</span>
+                                                        @elseif ($order->status == 'Processing')
+                                                        <span class="badge badge text-white bg-warning">Processing</span>
+                                                        @elseif ($order->status == 'Paid')
+                                                        <span class="badge badge text-white bg-info">Paid</span>
+                                                        @elseif ($order->status == 'Delivered')
+                                                        <span class="badge badge text-white bg-success">Delivered</span>
+                                                        @elseif ($order->status == 'Shipped')
+                                                        <span class="badge badge text-white bg-dark">Shipped</span>
+                                                        @elseif ($order->status == 'Canceled')
+                                                        <span class="badge badge text-white bg-danger">Canceled</span>
+                                                        @else
+                                                        <span class="badge badge text-white bg-primary">Pending</span>
+                                                        @endif
                                                     </td>
                                                     <td class="nk-tb-col tb-col-lg">
                                                             <img src="{{asset('images/no_image.webp')}}" class="img-fluid" alt="" style="height: 20px; width: 20px;">
@@ -147,17 +201,34 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td class="nk-tb-col tb-col-mb" data-order="35040.34">
+                                                    {{-- <td class="nk-tb-col tb-col-mb" data-order="35040.34">
                                                         <span>N/A</span>
                                                     </td>
                                                     <td class="nk-tb-col tb-col-md">
                                                         <span>N/A</span>
-                                                    </td>
+                                                    </td> --}}
                                                     <td class="nk-tb-col tb-col-lg" data-order="Email Verified - Kyc Unverified">
                                                         <span>$ {{ number_format( $order->total_product_price,2) }}</span>
                                                     </td>
                                                     <td class="nk-tb-col tb-col-lg">
                                                         <span>{{$order->customer->name}}</span>
+                                                    </td>
+                                                    <td class="nk-tb-col tb-col-lg">
+                                                        @if ($order->status == 'in_courier')
+                                                        <span class="badge badge text-white bg-gray">In Courier</span>
+                                                        @elseif ($order->status == 'Processing')
+                                                        <span class="badge badge text-white bg-warning">Processing</span>
+                                                        @elseif ($order->status == 'Paid')
+                                                        <span class="badge badge text-white bg-info">Paid</span>
+                                                        @elseif ($order->status == 'Delivered')
+                                                        <span class="badge badge text-white bg-success">Delivered</span>
+                                                        @elseif ($order->status == 'Shipped')
+                                                        <span class="badge badge text-white bg-dark">Shipped</span>
+                                                        @elseif ($order->status == 'Canceled')
+                                                        <span class="badge badge text-white bg-danger">Canceled</span>
+                                                        @else
+                                                        <span class="badge badge text-white bg-primary">Pending</span>
+                                                        @endif
                                                     </td>
                                                     <td class="nk-tb-col tb-col-lg">
                                                             <img src="{{asset('images/no_image.webp')}}" class="img-fluid" alt="" style="height: 20px; width: 20px;">
@@ -200,47 +271,46 @@
     <!-- content @e -->
 
 
-    <!-- Modal -->
+<!-- Modal -->
 <div class="modal fade" id="pathaoCourierModal" tabindex="-1" role="dialog" aria-labelledby="pathaoCourierLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="pathaoCourierLabel">Select Delivery Details</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pathaoCourierLabel">Select Delivery Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="deliveryForm">
+                    <label for="store">Store:</label>
+                    <select id="store" name="store" class="form-control">
+                        <option value="">--Select Store--</option>
+                    </select>
+
+                    <label for="city">City:</label>
+                    <select id="city" name="city" class="form-control" disabled>
+                        <option value="">--Select City--</option>
+                    </select>
+
+                    <label for="zone">Zone:</label>
+                    <select id="zone" name="zone" class="form-control" disabled>
+                        <option value="">--Select Zone--</option>
+                    </select>
+
+                    <label for="area">Area:</label>
+                    <select id="area" name="area" class="form-control" disabled>
+                        <option value="">--Select Area--</option>
+                    </select>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="submitForm">Submit</button>
+            </div>
         </div>
-        <div class="modal-body">
-            <form>
-                <label for="store">Store:</label>
-                <select id="store" name="store" class="form-control">
-                  <option value="">--Select Store--</option>
-                </select>
-
-                <label for="city">City:</label>
-                <select id="city" name="city" class="form-control" disabled>
-                  <option value="">--Select City--</option>
-                </select>
-
-                <label for="zone">Zone:</label>
-                <select id="zone" name="zone" class="form-control" disabled>
-                  <option value="">--Select Zone--</option>
-                </select>
-
-                <label for="area">Area:</label>
-                <select id="area" name="area" class="form-control" disabled>
-                  <option value="">--Select Area--</option>
-                </select>
-              </form>
-
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-primary" id="submitForm">Submit</button>
-        </div>
-      </div>
     </div>
-  </div>
+</div>
 
 @endsection
 <script>
